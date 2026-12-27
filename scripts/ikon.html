@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body>
+<canvas id="c" width="512" height="512"></canvas>
+<script>
+// Ikon PNS Fight Club. Buka dengan ?m=1 untuk versi maskable (konten di zona aman).
+const m=new URLSearchParams(location.search).get('m')==='1',x=document.getElementById('c').getContext('2d'),L='#1c100c';
+const rr=(X,Y,w,h,r,f,s)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=f;x.fill();if(s){x.strokeStyle=L;x.lineWidth=s;x.stroke()}};
+x.beginPath();m?x.rect(0,0,512,512):x.roundRect(0,0,512,512,112);x.fillStyle='#b3261e';x.fill();x.clip();
+x.fillStyle='#c93a2c';for(let i=0;i<14;i++){const a=i/14*6.283;x.beginPath();x.moveTo(256,256);x.arc(256,256,420,a,a+.22);x.fill()}
+const s=m?.76:1;x.translate(256,256);x.scale(s,s);x.translate(-256,-256);
+for(const [c,R,r] of[['#ff7a2c',214,128],['#ffd34d',168,100]]){x.fillStyle=c;x.beginPath();for(let i=0;i<24;i++){const q=i%2?r:R,a=i/24*6.283+.1;x.lineTo(256+Math.cos(a)*q,250+Math.sin(a)*q)}x.fill()}
+// lengan batik dan kepalan memegang stempel
+x.save();x.translate(256,262);x.rotate(-.2);
+rr(-46,92,92,190,20,'#1f3c94',14);x.fillStyle='#f2c25a';for(const [a,b] of[[-20,160],[20,190],[-18,222]]){x.beginPath();x.arc(a,b,9,0,7);x.fill()}
+rr(-54,80,108,34,12,'#fff',12);
+rr(-84,-66,168,152,46,'#e2ad7f',14);x.strokeStyle=L;x.lineWidth=11;x.lineCap='round';for(const a of[-42,0,42]){x.beginPath();x.moveTo(a,-62);x.lineTo(a,-8);x.stroke()}
+rr(-92,4,112,48,24,'#d99c6c',12);x.restore();
+</script></body></html>
