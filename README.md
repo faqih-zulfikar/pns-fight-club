@@ -10,6 +10,8 @@ Game fighting arcade bertema kantor pemerintah, satu semesta dengan [Office Rush
 |---|---|
 | Gerak, lompat, jongkok | WASD / panah |
 | Pukul, Tendang | J, K |
+| Uppercut | bawah + J |
+| Tendangan berat, tendangan balik memutar | maju + K, mundur + K |
 | Jurus, jurus kedua | L, bawah + L |
 | Super | U |
 | Tangkis | I, atau tahan arah mundur |

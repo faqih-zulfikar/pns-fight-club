@@ -167,7 +167,8 @@ const MV={
  P3:{su:6,ac:4,re:17,dmg:58,b:[10,100,72,115],lv:'m',kb:6,hs:22,ln:-9,w:'P3w',po:'P3'},
  K:{su:7,ac:4,re:13,dmg:58,b:[15,78,112,52],lv:'m',kb:8,hs:18,w:'Kw',po:'K'},
  FK:{su:12,ac:4,re:18,dmg:88,b:[15,100,118,75],lv:'m',kb:12,hs:22,ln:-6,w:'Kw',po:'FK',mv:3},
- cP:{su:4,ac:3,re:8,dmg:28,b:[15,58,84,34],lv:'m',kb:4,hs:14,w:'cr',po:'cP',cr:1},
+ BK:{su:14,ac:4,re:19,dmg:92,b:[15,88,128,70],lv:'m',kb:13,hs:24,ln:-7,w:'BKw',po:'BK',mv:3.5,pt:1},/* mundur + tendang: tendangan balik memutar */
+ UC:{su:6,ac:6,re:21,dmg:70,b:[2,95,78,125],lv:'m',kb:4,hs:24,ln:-12,w:'UCw',po:'UC',mv:2},/* bawah + pukul: uppercut */
  cK:{su:7,ac:4,re:19,dmg:52,b:[15,0,112,38],lv:'l',kb:5,hs:18,ln:-5,w:'cr',po:'cK',cr:1},
  aP:{su:4,ac:12,re:4,dmg:44,b:[0,30,80,80],lv:'o',kb:6,hs:18,w:'jm',po:'aP',air:1},
  aK:{su:5,ac:14,re:4,dmg:56,b:[0,8,98,80],lv:'o',kb:7,hs:20,w:'jm',po:'aK',air:1},
@@ -191,6 +192,7 @@ const PO={
  jm:[10,0, 30,100, 60,110, 40,-50, 80,-30, 0,0],
  P1:[15,0, 22,130, 91,92, -24,-38, 34,0, 6,0],P2:[24,4, 94,94, 24,125, -34,-46, 38,2, 12,0],P3w:[28,8, -30,55, 40,110, 10,-60, 50,-20, 0,0],P3:[-8,-10, 140,168, 20,90, -14,-18, 20,2, 8,0],
  Kw:[-8,0, 20,110, 50,120, 80,-25, -4,-16, 0,0],K:[-24,6, -20,60, 40,110, 94,92, -4,-14, 8,0],FK:[-36,14, -40,20, 30,90, 116,112, -8,-12, 14,0],
+ UCw:[34,-10, -28,62, 50,120, 34,-72, 80,-14, -2,0],UC:[-14,-16, 168,178, 10,95, -10,-14, 22,-20, 12,0],BKw:[16,10, 30,120, 40,115, 34,-70, -4,-14, 0,0],BK:[-44,30, -30,40, 40,95, 100,100, -10,-14, 16,0],
  cP:[24,-4, 34,128, 86,88, 32,-76, 86,-8, 5,0],cK:[2,0, -25,10, 40,110, 70,68, 60,-72, 0,0],
  aP:[30,0, 62,58, 30,110, 30,-60, 70,-40, 0,0],aK:[-6,0, -20,60, 60,120, 70,66, 80,-50, 0,0],
  cw:[-10,0, -35,40, -10,60, -26,-44, 30,2, -8,0],cast:[20,2, 86,90, 90,92, -34,-44, 42,4, 10,0],bahu:[38,-14, 60,140, -30,20, -44,-60, 62,-10, 10,0],
@@ -391,14 +393,14 @@ function akhirRonde(){const w=M.win;if(M.mode==='bonus'){tutup();return}if(w)M.w
 function tutup(){M.ph='end';M.t=0;if(M.ph2)return;M.ph2=1;if(M.mu)M.w[M.win.i]=2;if(M.win)sfx('menang')}
 function catat(f,i){f.pi=f.in;f.in=i;if(f.obj)return;const p=f.pi;f.T=(f.T||0)+1;const mj=f.dir>0?'r':'l',mu=f.dir>0?'l':'r';
   if(i[mj]&&!p[mj]){f.dash=f.T-f.fT<13?1:0;f.fT=f.T}if(i[mu]&&!p[mu]){f.dash=f.T-f.bT<13?-1:f.dash;f.bT=f.T}if(i.d)f.dT=f.T;
-  for(const k of['p','k','s','x'])if(i[k]&&!p[k])f.buf={k,t:f.T,q:f.T-f.dT<13&&!i.d?(i[mj]?1:i[mu]?-1:0):0,d:i.d,f:i[mj]};
+  for(const k of['p','k','s','x'])if(i[k]&&!p[k])f.buf={k,t:f.T,q:f.T-f.dT<13&&!i.d?(i[mj]?1:i[mu]?-1:0):0,d:i.d,f:i[mj],m:i[mu]};
   if(f.buf&&f.T-f.buf.t>9)f.buf=null}
 function coba(f,o){/* pakai tombol tersimpan */const b=f.buf;if(!b)return false;const dekat=Math.abs(f.x-o.x);if(M.ph==='fin'){if((b.k==='s'||b.k==='x')&&dekat<190&&f===M.win){mutasi(f,o);return true}if(M.t<45)return false}
   if(b.k==='x'){if(f.mt>=100){go(f,'X');return true}return false}
   if(b.k==='s'){go(f,b.d?'B':'A');return true}
   if(b.k==='p'&&b.q===1){go(f,'A');return true}if(b.k==='k'&&b.q===-1){go(f,'B');return true}
-  if(b.k==='p'&&b.f&&dekat<86&&!o.obj&&o.y===0&&o.st!=='hit'&&o.st!=='air'){go(f,'TH');return true}
-  go(f,b.k==='p'?(b.d?'cP':'P1'):b.d?'cK':b.f?'FK':'K');return true}
+  if(b.k==='p'&&b.f&&!b.d&&dekat<86&&!o.obj&&o.y===0&&o.st!=='hit'&&o.st!=='air'){go(f,'TH');return true}
+  go(f,b.k==='p'?(b.d?'UC':'P1'):b.d?'cK':b.f?'FK':b.m?'BK':'K');return true}
 function gerak(f,o){f.t++;if(f.inv>0)f.inv--;const i=f.in,c=f.c;if(f.obj){if(f.gt>0)f.gt--;return}if(f.lk){f.lk.t--;if(f.lk.t<=0)f.lk=null;return}
   if(f.bakar>0&&--f.bakar%12===0&&M.ph==='fight'){f.hp=Math.max(1,f.hp-6);fx('bit',f.x+rnd(-20,20),f.y-rnd(60,150),{vx:0,vy:-3,l:20,c:'#ff8a3c',z:6})}
   if(bebas(f)){f.combo=0;f.dir=f.x<=o.x?1:-1;const mj=f.dir>0?i.r:i.l,mu=f.dir>0?i.l:i.r;
@@ -421,7 +423,7 @@ function jurus(f,o){const m=mvOf(f),t=f.t,ak=t>=m.su&&t<m.su+m.ac;
   if(!m.sp){if(f.y===0)f.vx=m.mv&&t<m.su+4?f.dir*m.mv:f.vx*.7;
     if(m.th&&t===m.su){if(Math.abs(f.x-o.x)<98&&o.y===0&&bisaKena(o)&&o.st!=='hit'&&o.st!=='air'){f.conn=1;o.lk={t:16};f.th=1}else{go(f,'P1');f.t=3;return}}
     if(m.th&&f.th&&t===m.su+15){f.th=0;o.lk=null;if(M.ph==='fin'){selesaiFin(f,o);return}o.dir=-f.dir;o.x=clamp(f.x-f.dir*50,42,WW-42);f.dir*=-1;o.combo=0;pukul(f,o,{...m,lv:'x',kb:12,ln:-9});o.vx=f.dir*8}
-    if(f.conn&&!m.th&&f.buf){const b=f.buf;if(b.k==='s'||b.k==='x'||b.q){if(coba(f,o))return}if(b.k==='p'&&m.nx){go(f,m.nx);return}if(b.k==='k'&&(f.mv==='P1'||f.mv==='P2'||f.mv==='cP')){go(f,b.d?'cK':'K');return}}}
+    if(f.conn&&!m.th&&f.buf){const b=f.buf;if(b.k==='s'||b.k==='x'||b.q){if(coba(f,o))return}if(b.k==='p'&&m.nx){go(f,b.d?'UC':m.nx);return}if(b.k==='k'&&(f.mv==='P1'||f.mv==='P2')){go(f,b.d?'cK':'K');return}}}
   else{const P=(q)=>M.pr.push({own:f,x:f.x+f.dir*62,y:-128,vx:f.dir*m.v,vy:0,t:0,m,spr:m.spr,r:m.r||18,id:UID++,...q});
     if(m.tp!=='rush'&&m.tp!=='upper'&&m.tp!=='flurry')f.vx=0;
     if(m.tp==='proj'&&t===m.su){sfx('lempar');if(m.n3)for(const d of[-1.6,0,1.6])P({vy:d,r:13});else P({wob:m.wob})}
@@ -468,12 +470,12 @@ function otak(f,o){const A=f.ai,lv=A.lv,n=A.in,d=Math.abs(f.x-o.x),mj=f.dir>0?'r
   Object.assign(n,kosong());A.t=Math.round(rnd(10,26)*(1.5-lv*.8));const z=R(),sp=f.c.sp;
   if(o.st==='down'||o.st==='up'){if(d<120)n[mu]=1;else if(sp.A.tp==='trap')n.s=1;return{...n}}
   if(R()>.55+lv*.45){n[R()<.6?mj:mu]=1;return{...n}}/* ragu-ragu */
-  if(o.y<-40&&d<120&&R()<lv*.7){n.s=sp.B.tp==='upper'?1:0;n.d=1;if(!n.s){n.d=0;n.p=1}A.t=20;return{...n}}
+  if(o.y<-40&&d<120&&R()<lv*.7){n.s=sp.B.tp==='upper'?1:0;n.d=1;if(!n.s)n.p=1;A.t=20;return{...n}}
   if(f.mt>=100&&R()<.12+lv*.3&&(sp.X.tp!=='flurry'||d<240)){n.x=1;A.t=30;return{...n}}
   const jr=['proj','arc','trap'].includes(sp.A.tp);
   if(d>300){if(z<.34&&jr){n.s=1;A.t+=18}else if(z<.44){n[mj]=n.u=1}else if(z<.52&&sp.B.tp==='tele'){n.s=n.d=1}else n[mj]=1}
-  else if(d>125){if(z<.13){n.u=n[mj]=1}else if(z<.24){n[mj]=n.k=1}else if(z<.36&&d<200){n.d=n.k=1}else if(z<.48&&sp.B.tp!=='counter'&&sp.B.tp!=='upper'){n.s=n.d=1;A.t+=12}else if(z<.56&&(jr||d<230)){n.s=1;A.t+=14}else if(z<.64)n[mu]=1;else n[mj]=1}
-  else{if(z<.38){n.p=1;A.t=8}else if(z<.52){n.k=1}else if(z<.64){n.d=n.k=1}else if(z<.74){n[mj]=n.p=1}else if(z<.8+lv*.04){n.s=n.d=1;A.t+=10}else{n[mu]=1}}
+  else if(d>125){if(z<.13){n.u=n[mj]=1}else if(z<.24){n[R()<.5?mj:mu]=n.k=1}else if(z<.36&&d<200){n.d=n.k=1}else if(z<.48&&sp.B.tp!=='counter'&&sp.B.tp!=='upper'){n.s=n.d=1;A.t+=12}else if(z<.56&&(jr||d<230)){n.s=1;A.t+=14}else if(z<.64)n[mu]=1;else n[mj]=1}
+  else{if(z<.38){n.p=1;A.t=8;if(R()<.18)n.d=1}else if(z<.52){n.k=1}else if(z<.64){n.d=n.k=1}else if(z<.74){n[mj]=n.p=1}else if(z<.8+lv*.04){n.s=n.d=1;A.t+=10}else{n[mu]=1}}
   return{...n}}
 
 /* ========== Arena ========== lukis sekali ke kanvas cadangan */
@@ -539,7 +541,7 @@ function gFighter(f){if(f.obj){printer(f);return}let[p,v,ex]=poseOf(f);if(M.frz<
   if(m&&m.tp==='tele'&&f.t>4&&f.t<16)al=.12;const bz=clamp(1+f.y/420,.45,1);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,FL+4,46*bz*(f.st==='down'?1.7:1),9*bz,0,0,7);ctx.fill();
   if(f.mt>=100&&!KALEM){ctx.save();ctx.globalAlpha=.3+.15*Math.sin(performance.now()/90);const g=ctx.createRadialGradient(x,FL+f.y-100,20,x,FL+f.y-100,130);g.addColorStop(0,'#ffd34d');g.addColorStop(1,'rgba(255,211,77,0)');ctx.fillStyle=g;ctx.fillRect(x-130,FL+f.y-230,260,260);ctx.restore()}
   ctx.globalAlpha=al;const prop=f.pergi?'koper':m&&m.prop&&f.t>=m.su-4&&f.t<m.su+m.ac+6?m.prop:null;
-  badan(f.c,f.q,x,FL+f.y+(gr?4:0),{dir:f.dir,ex,prop,gr,sq:f.sq,t:f.T||0,sendal:f.c.k==='soleh'||f.c.k==='ohim'});ctx.globalAlpha=1;
+  /* putar badan selama ancang-ancang tendangan balik */const pu=m&&m.pt&&f.t<m.su?Math.cos(f.t/m.su*Math.PI*2):1;badan(f.c,f.q,x,FL+f.y+(gr?4:0),{dir:f.dir*(Math.abs(pu)<.15?.15:pu),ex,prop,gr,sq:f.sq,t:f.T||0,sendal:f.c.k==='soleh'||f.c.k==='ohim'});ctx.globalAlpha=1;
   if(m&&m.tp==='counter'&&f.t>=3&&f.t<29){ctx.strokeStyle='#ffb347';ctx.lineWidth=5;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x+f.dir*20,FL+f.y-105,88+Math.sin(f.t)*4,0,7);ctx.stroke();ctx.fillStyle='rgba(255,179,71,.2)';ctx.fill();ctx.globalAlpha=1;txo('TIDAK',x+f.dir*26,FL-235,24,'#ffd27a','center')}
   if(f.st==='diz'&&!f.pergi&&!f.sq)for(let i=0;i<4;i++){const a=performance.now()/260+i*1.57;tx('★',x+Math.cos(a)*42,FL-222+Math.sin(a)*11,22,'#ffd34d','center')}
   if(m&&m.tp==='beam'&&f.t>=m.su&&f.t<m.su+m.ac&&M.ph==='fight'){const X=x+f.dir*72,y=FL-118,h=42+Math.sin(f.t*1.3)*9,e=f.dir>0?CAM+W+40:CAM-40,l=Math.abs(e-X),x0=Math.min(X,e);ctx.save();ctx.globalAlpha=.45;ctx.fillStyle=m.col;ctx.fillRect(x0,y-h,l,h*2);ctx.globalAlpha=1;ctx.fillRect(x0,y-h*.68,l,h*1.36);ctx.fillStyle='#fff';ctx.fillRect(x0,y-h*.36,l,h*.72);circ(X,y,h*1.15,m.col);circ(X,y,h*.7,'#fff');for(let i=0;i<7;i++){const q=(i*150+f.t*17)%(l+60);tx(m.txt,X+f.dir*q,y+1,26,m.col,'center')}ctx.restore()}}
@@ -610,7 +612,7 @@ const DIF=['Staf (santai)','Kasubbag (sedang)','Kabag (kejam)'];
 function cara(balik){const t=TOUCH;layar(`<div class="pn"><h2>Cara main</h2><p>Habiskan energi lawan sebelum waktu habis. Menang dua ronde, menang laga.</p>
   <table><tr><th>Aksi</th><th>${t?'Layar sentuh':'Sendiri'}</th>${t?'':'<th>Pemain 1</th><th>Pemain 2</th>'}</tr>
   ${[['Gerak, lompat, jongkok','Bulatan kiri','WASD / panah','W A S D','Panah'],['Pukul','Pukul','J','F','K'],['Tendang','Tendang','K','G','L'],['Jurus','Jurus','L','H','; (titik koma)'],['Super (tukin penuh)','Super','U','T','O'],['Tangkis','Tangkis','I','R','P']].map(r=>`<tr><td>${r[0]}</td>${t?`<td>${r[1]}</td>`:r.slice(2).map(x=>`<td><kbd>${x}</kbd></td>`).join('')}</tr>`).join('')}</table>
-  <h3>Yang perlu diketahui</h3><ul style="margin:4px 0;padding-left:20px"><li><b>Tahan arah mundur</b> juga menangkis. Tendangan jongkok harus ditangkis sambil jongkok, serangan lompat sambil berdiri.</li><li><b>Pukul, Pukul, Pukul</b> jadi combo. Pukulan yang masuk bisa disambung Jurus.</li><li><b>Maju + Pukul</b> saat menempel: bantingan, tembus tangkisan.</li><li><b>Maju + Tendang</b>: tendangan berat. <b>Arah dua kali cepat</b>: dash.</li><li><b>Bawah + Jurus</b>: jurus kedua. Cara klasik juga jalan: bawah, maju + Pukul dan bawah, mundur + Tendang.</li><li>Saat muncul <b>SELESAIKAN DIA!</b>, dekati lawan lalu tekan <b>Jurus</b> atau <b>Super</b> untuk MUTASI.</li></ul><p>Gamepad juga didukung bila browser mengizinkan.</p><div class="row"><button id="cb">Mengerti</button></div></div>`,'gelap');on('cb',balik)}
+  <h3>Yang perlu diketahui</h3><ul style="margin:4px 0;padding-left:20px"><li><b>Tahan arah mundur</b> juga menangkis. Tendangan jongkok harus ditangkis sambil jongkok, serangan lompat sambil berdiri.</li><li><b>Pukul, Pukul, Pukul</b> jadi combo. Pukulan yang masuk bisa disambung Jurus.</li><li><b>Maju + Pukul</b> saat menempel: bantingan, tembus tangkisan.</li><li><b>Bawah + Pukul</b>: uppercut, melempar lawan ke atas dan bagus melawan yang melompat. Bisa juga menutup combo pukulan.</li><li><b>Maju + Tendang</b>: tendangan berat. <b>Mundur + Tendang</b>: tendangan balik memutar, paling keras tapi lambat. <b>Arah dua kali cepat</b>: dash.</li><li><b>Bawah + Jurus</b>: jurus kedua. Cara klasik juga jalan: bawah, maju + Pukul dan bawah, mundur + Tendang.</li><li>Saat muncul <b>SELESAIKAN DIA!</b>, dekati lawan lalu tekan <b>Jurus</b> atau <b>Super</b> untuk MUTASI.</li></ul><p>Gamepad juga didukung bila browser mengizinkan.</p><div class="row"><button id="cb">Mengerti</button></div></div>`,'gelap');on('cb',balik)}
 function atur(){const p=pf(),ck=(n,v,t)=>`<label><input type="checkbox" id="${n}" ${v?'checked':''}>${t}</label>`;layar(`<div class="pn"><h2>Pengaturan</h2><h3><label for="nm">Nama petarung "Kamu"</label></h3><input id="nm" maxlength="14" value="${esc(p.nm)}" placeholder="Nama panggilan" autocomplete="off">
   <div class="seg"><label><input type="radio" name="g" id="gL" ${p.g!=='P'?'checked':''}>Laki-laki</label><label><input type="radio" name="g" id="gP" ${p.g==='P'?'checked':''}>Perempuan</label>${ck('hj',p.hj,'Berhijab')}</div>
   <h3>Tingkat lawan</h3><div class="seg">${DIF.map((d,i)=>`<label><input type="radio" name="d" id="d${i}" ${prog.dif===i?'checked':''}>${d}</label>`).join('')}</div>
