@@ -18,6 +18,16 @@ Game fighting arcade bertema kantor pemerintah, satu semesta dengan [Office Rush
 
 Kontrol dua pemain dan layar sentuh ada di menu **Cara main**.
 
+## Duel online
+
+Menu **Duel online**: satu pemain membuat room, pemain lain memasukkan kode 4 huruf atau membuka tautannya.
+
+- Supabase Realtime hanya dipakai untuk mempertemukan kedua pemain (kode room dan data sambungan, termasuk alamat IP). Tidak ada yang disimpan di basis data. Setelah tersambung, tombol dikirim langsung antarperangkat lewat WebRTC.
+- Kedua perangkat menghitung laga yang sama. Tombol lawan yang terlambat ditebak dulu, lalu laga dimundurkan dan dihitung ulang bila tebakannya salah. Karena itu `langkah()` dan semua fungsi yang dipanggilnya **harus deterministik**: pakai `acakS()` dan `sinS()`, bukan `Math.random` atau `Math.sin`, untuk apa pun yang memengaruhi laga.
+- Kedua pemain harus memakai versi mesin laga yang sama. Kalau berbeda, game meminta mereka memuat ulang.
+- Tidak ada server perantara (TURN), jadi sebagian jaringan kantor dan seluler tidak bisa tersambung.
+- Tidak tersedia di dalam artifact Claude.
+
 ## Memperbarui
 
 1. Ubah `index.html` (satu-satunya sumber).
