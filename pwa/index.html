@@ -109,6 +109,15 @@ const semSet=p=>{try{localStorage.setItem('asn-semesta',JSON.stringify(Object.as
 let prog={pf:null,dif:0,mus:true,sfx:true,say:true,kabag:false,insp:false,best:0,tamat:[]};
 try{Object.assign(prog,JSON.parse(localStorage.getItem('pnsfc')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('pnsfc',JSON.stringify(prog))}catch(e){}};
+/* ---------- Dibuka dari Office Rush ----------
+   Lewat iframe (#or&emb=1&mode=duel|bebas&lawan&li&nm&g&hj) atau sematan artifact Claude (embed.input {or:1,mode,...}).
+   duel  = satu laga Jumat sore; hasil dikirim sebagai {t:'pnsfc-duel',hasil:'menang'|'kalah',mu,li}
+   bebas = game lengkap dengan tombol kembali. Pesan lain: pnsfc-siap, pnsfc-batal, pnsfc-tamat {juara,skor}. */
+let OR=null,EMB=null;
+const orDari=q=>({mode:q.mode==='duel'?'duel':'bebas',li:clamp(+q.li||0,0,19),lawan:String(q.lawan||''),pf:{nm:String(q.nm||'').slice(0,14),g:q.g==='P'?'P':'L',hj:q.g==='P'&&(q.hj==='1'||q.hj===true)}});
+{const h=new URLSearchParams(location.hash.slice(1));if(h.has('or')&&h.get('emb')==='1'&&window.parent!==window)OR=orDari(Object.fromEntries(h))}
+const kirim=m=>{if(EMB&&EMB.emit){try{EMB.emit(m)}catch(e){}}else if(OR)try{window.parent.postMessage(m,'*')}catch(e){}};
+const duelOR=()=>OR&&OR.mode==='duel';
 /* seragam harian, sama dengan Office Rush */
 const SRG=[{sh:'#7a4526',pants:'#1b1b20',bt:'coklat'},{sh:'#f6f5f0',pants:'#3d434b'},{sh:'#c0392b',pants:'#2f3440'},{sh:'#22335f',pants:'#bd9f66'},{sh:'#1f3c94',pants:'#bd9f66',bt:'korpri'},{sh:'#7a4526',pants:'#1b1b20',bt:'coklat'},{sh:'#2f9e6e',pants:'#2f3440'}];
 
@@ -145,8 +154,8 @@ const CH=[
 ];
 const BY=Object.fromEntries(CH.map(c=>[c.k,c]));
 const terbuka=k=>k==='kabag'?prog.kabag:k==='insp'?prog.insp:true;
-const pf=()=>prog.pf||{nm:'',g:'L',hj:false};
-function rias(k,alt){const c={...BY[k]};if(k==='staf'){const p=pf();Object.assign(c,SRG[new Date().getDay()]);if(p.nm)c.n=p.nm;if(p.g==='P'){if(p.hj){c.hj='#22335f';c.tn=1}else c.lh=1}}
+const pf=()=>duelOR()?OR.pf:prog.pf||{nm:'',g:'L',hj:false};
+function rias(k,alt){const c={...BY[k]};if(k==='staf'){const p=pf();Object.assign(c,SRG[duelOR()?5:new Date().getDay()]);if(p.nm)c.n=p.nm;if(p.g==='P'){if(p.hj){c.hj='#22335f';c.tn=1}else c.lh=1}}
   if(alt){c.sh={staf:'#2563a8',dimas:'#b5562e',rani:'#3f8f86',bayu:'#6b7f3a',ohim:'#8a4b3a',soleh:'#8a5a6a',rina:'#3d6fb5',kabag:'#1f6a5a',insp:'#5a2a2a'}[k];if(k==='staf')c.bt=0;if(c.hj)c.hj='#4a3a2a'}
   if(c.hj)c.ls=1;return c}
 
@@ -339,7 +348,7 @@ function pukul(a,d,m,o){o=o||{};const arah=o.proj?Math.sign(o.vx||a.dir):(a.x<=d
   const lo=d.in.d,tk=d.in.b||mundur,jaga=!d.obj&&d.y===0&&(bebas(d)||d.st==='bs')&&tk&&(d.in.b||m.lv==='m'||(m.lv==='l'?lo:!lo));
   a.conn=1;if(a.st==='att')a.cf=0;
   if(jaga){d.st='bs';d.t=0;d.lo=lo;d.dur=m.sp?16:11;d.vx=arah*(m.kb||5)*.8;if(m.sp)d.hp=Math.max(1,d.hp-m.dmg*.12*a.c.pow);d.mt=Math.min(100,d.mt+3);M.hs=m.sup?2:5;fx('blk',x,y,{l:12});sfx('tangkis');if(d.x<60||d.x>WW-60)a.vx=-arah*5;return}
-  d.combo++;d.cS=70;d.cN=d.combo;const sc=Math.max(.35,1-.1*(d.combo-1)),dm=m.dmg*a.c.pow*sc*(M.lv!=null&&a.ai&&M.mode==='arcade'?.72+M.lv*.38:1);
+  d.combo++;d.cS=70;d.cN=d.combo;const sc=Math.max(.35,1-.1*(d.combo-1)),dm=m.dmg*a.c.pow*sc*(M.lv!=null&&a.ai&&(M.mode==='arcade'||M.mode==='duel')?.72+M.lv*.38:1);
   d.hp=Math.max(M.lat?1:0,d.hp-dm);d.cD=(d.combo===1?0:d.cD||0)+dm;a.mt=Math.min(100,a.mt+(m.sup?0:m.sp?6:7)+dm*.03);d.mt=Math.min(100,d.mt+dm*.06);if(m.drain)d.mt=Math.max(0,d.mt-4);
   if(!a.i)M.sk+=Math.round(dm);if(M.lat)d.pulih=60;
   M.hs=m.sup?3:big?9:6;SHK=Math.max(SHK,big?8:3);percik(x,y,big);sfx(big?'keras':'pukul');
@@ -588,7 +597,7 @@ const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=()=>{audio(
 const LOGO=`<svg viewBox="0 0 480 262" role="img" aria-label="PNS Fight Club"><g font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" stroke-linejoin="round" transform="rotate(-4 240 131) skewX(-6)"><g fill="#2b0604" stroke="#2b0604" stroke-width="16"><text x="34" y="82" font-size="92" textLength="210" lengthAdjust="spacingAndGlyphs">PNS</text><text x="34" y="172" font-size="112" textLength="412" lengthAdjust="spacingAndGlyphs">FIGHT</text><text x="34" y="256" font-size="104" textLength="330" lengthAdjust="spacingAndGlyphs">CLUB</text></g><text x="34" y="76" font-size="92" textLength="210" lengthAdjust="spacingAndGlyphs" fill="#fff">PNS</text><text x="34" y="166" font-size="112" textLength="412" lengthAdjust="spacingAndGlyphs" fill="#f2c94c">FIGHT</text><text x="34" y="250" font-size="104" textLength="330" lengthAdjust="spacingAndGlyphs" fill="#fff">CLUB</text></g><g transform="translate(420 214) rotate(-14)" fill="none" stroke="#ff6a4d"><circle r="41" stroke-width="6"/><text text-anchor="middle" y="9" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="24" fill="#ff6a4d" stroke="none">ACC</text></g></svg>`;
 function menu(){S='menu';M=null;layar(`<div class="jd"><h1>${LOGO}</h1><p>Kuota SKP "Sangat Baik" tahun ini tinggal satu. Penentuannya tidak lewat rapat, tapi di basement, saat jam istirahat.</p>
   <div class="mn"><button class="go" id="m1">Mulai turnamen</button><button id="m2">2 pemain</button><button id="m3">Latihan</button><button class="alt" id="m4">Cara main</button><button class="alt" id="m5">Pengaturan</button></div>
-  <small>Satu semesta dengan <a href="https://faqih-zulfikar.github.io/office-rush/" target="_blank" rel="noopener">Office Rush</a> dan <a href="https://faqih-zulfikar.github.io/running-pns/" target="_blank" rel="noopener">Running PNS</a>. Semua tokoh dan instansi fiktif.</small></div>`);
+  ${OR?'<button class="alt" id="mk">Kembali ke Office Rush</button>':`<small>Satu semesta dengan <a href="https://faqih-zulfikar.github.io/office-rush/" target="_blank" rel="noopener">Office Rush</a> dan <a href="https://faqih-zulfikar.github.io/running-pns/" target="_blank" rel="noopener">Running PNS</a>. Semua tokoh dan instansi fiktif.</small>`}</div>`);on('mk',()=>kirim({t:'pnsfc-batal'}));
   on('m1',()=>pilih('arcade'));on('m2',()=>pilih('versus'));on('m3',()=>pilih('latihan'));on('m4',()=>cara(menu));on('m5',atur)}
 let PL=null;
 function pilih(mode,k1){S='pilih';PL={mode,k1,k:k1?'dimas':(PL&&PL.k&&terbuka(PL.k)?PL.k:'staf'),q:PO.id.slice(),t:0};
@@ -608,6 +617,11 @@ function atur(){const p=pf(),ck=(n,v,t)=>`<label><input type="checkbox" id="${n}
   <h3>Suara</h3><div class="seg">${ck('smu',prog.mus,'Musik')}${ck('ssf',prog.sfx,'Efek')}${ck('ssy',prog.say,'Komentator')}</div><div class="row"><button id="as">Simpan</button><button class="alt" id="ab">Batal</button></div></div>`,'gelap');
   const V=i=>document.getElementById(i),h=()=>{V('hj').closest('label').hidden=!V('gP').checked;V('hj').closest('label').style.display=V('gP').checked?'':'none'};h();V('gL').onchange=V('gP').onchange=h;
   on('as',()=>{const g=V('gP').checked?'P':'L';prog.pf={nm:V('nm').value.trim().slice(0,14),g,hj:g==='P'&&V('hj').checked};if(prog.pf.nm)semSet({pf:{...(semGet().pf||{}),...prog.pf}});prog.dif=[0,1,2].find(i=>V('d'+i).checked)||0;prog.mus=V('smu').checked;prog.sfx=V('ssf').checked;prog.say=V('ssy').checked;save();vol();menu()});on('ab',menu)}
+/* --- duel Jumat sore dari Office Rush --- */
+const PRAD={dimas:'Kak, kuotanya tinggal satu. Maaf ya, saya juga butuh.',rani:'Saya sudah tujuh tahun dapat "Baik". Tahun ini tidak lagi.',bayu:'Ini satu-satunya kegiatan minggu ini yang ada angka kreditnya.',insp:'Predikatmu terlalu bagus. Kami perlu uji petik langsung.'};
+function duel(){const k=BY[OR.lawan]&&OR.lawan!=='staf'?OR.lawan:'dimas';A=null;M=null;PL={vs:['staf',k],t:0};S='vs';
+  layar(`<div class="pl"><h2>Duel Jumat sore, Basement B2</h2><div style="display:grid;gap:1.6cqh;justify-items:center;width:100%"><div class="inf" style="width:min(70cqw,640px)"><b class="n">${esc(rias(k).n)}</b><span>${BY[k].jab}</span><span style="font-size:1.15em">"${PRAD[k]||PRA[k]}"</span></div><div class="row" style="justify-content:center"><button class="alt" id="bk">Batal</button><button class="alt" id="bc">Cara main</button><button class="go" id="bm">Bertarung</button></div></div></div>`);
+  on('bk',()=>kirim({t:'pnsfc-batal'}));on('bc',()=>cara(duel));on('bm',()=>{laga({k1:'staf',k2:k,mode:'duel',stage:'basement',lv:[.12,.3,.46,.62][OR.li/5|0]});layar('')})}
 /* --- turnamen --- */
 function mulaiArcade(k){const s=CH.filter(c=>!c.boss&&c.k!==k).map(c=>c.k).sort(()=>Math.random()-.5).slice(0,5);A={k,L:[...s.slice(0,3),'bonus',...s.slice(3),...['kabag','insp'].filter(x=>x!==k)],i:0,sk:0,ban:0};babak()}
 const PRA={dimas:'Kak, ini jadi masuk SKP nggak sih? Oke deh, gas.',rani:'Saya sudah baca aturannya. Tiga kali. Kamu belum, kan?',bayu:'Tunggu. Bertarung ada di butir kegiatan saya atau tidak?',ohim:'Permisi, Pak/Bu. Mau lewat atau mau dipel?',soleh:'Masih anget nih. Gorengannya. Kepalan saya juga.',rina:'SPJ perjalanan dinasmu yang bulan lalu mana?',kabag:'Kamu masih di sini? Berkasnya mana?!',insp:'Selamat malam. Kami dari Inspektorat. Jangan ada yang bergerak.',staf:'Izin, mohon arahan. Boleh saya mulai duluan?'};
@@ -618,13 +632,15 @@ function babak(){const k=A.L[A.i];S='babak';M=null;const N=A.L.length;
   on('bm',()=>{const b=[0,.3,.6][prog.dif],lv=Math.min(1,b+A.i/(N-1)*.42);laga({k1:A.k,k2:k,mode:'arcade',stage:c.stage,lv});layar('')});}
 function hasil(){const m=M,w=m.win,a=m.p[0];S='hasil';
   if(m.mode==='bonus'){const b=w?1000+Math.ceil(m.time)*50:0;A.sk+=b;layar(`<div class="pn"><h2>${w?'Printer tuntas':'Printer bertahan'}</h2><p>${w?'Ajaibnya, dokumenmu langsung tercetak. Rangkap tiga.':'Ia mencetak satu halaman kosong, lalu macet lagi.'}</p><p>Bonus SKP: <b>+${b}</b></p><div class="row"><button id="hl">Laga berikutnya</button></div></div>`,'gelap');on('hl',maju);return}
+  if(m.mode==='duel'){const ok=w===a,lagi=!ok&&!OR.ulang;layar(`<div class="pn"><h2>${ok?'Kuotanya jadi milikmu':'Kuotanya melayang'}</h2><p>${esc(w.c.n)}: "${w.c.q}"</p>${lagi?'<p>Menurut aturan, kamu berhak mengajukan banding satu kali.</p>':''}<div class="row">${lagi?'<button id="hl">Ajukan banding</button>':''}<button ${lagi?'class="alt"':''} id="hp">Kembali ke kantor</button></div></div>`,'gelap');
+    on('hl',()=>{OR.ulang=1;duel()});on('hp',()=>kirim({t:'pnsfc-duel',hasil:ok?'menang':'kalah',mu:!!m.mu,li:OR.li}));return}
   if(m.mode==='versus'){layar(`<div class="pn"><h2>${esc(w.c.n)} menang</h2><p>"${w.c.q}"</p><div class="row"><button id="hl">Tanding ulang</button><button class="alt" id="hp">Ganti petarung</button><button class="alt" id="hm">Menu</button></div></div>`,'gelap');on('hl',()=>{laga({k1:m.k1,k2:m.k2,mode:'versus',stage:m.stage});layar('')});on('hp',()=>pilih('versus'));on('hm',menu);return}
   if(w===a){const e=Math.round(a.hp/a.hpM*500),wk=Math.ceil(m.time)*8,mu=m.mu?400:0,t=m.sk+e+wk+mu;A.sk+=t;const k=m.p[1].c.k;if(k==='kabag'&&!prog.kabag){prog.kabag=true;save()}
     layar(`<div class="pn"><h2>Kamu menang</h2><p>${esc(a.c.n)}: "${a.c.q}"</p><table><tr><td>Kerusakan</td><td>${m.sk}</td></tr><tr><td>Sisa energi</td><td>+${e}</td></tr><tr><td>Sisa waktu</td><td>+${wk}</td></tr>${mu?`<tr><td>Bonus MUTASI</td><td>+${mu}</td></tr>`:''}<tr><th>Total SKP</th><th>${A.sk}</th></tr></table>${k==='kabag'?'<p><b>Pak Kabag kini bisa dipilih.</b></p>':''}<div class="row"><button id="hl">${A.i===A.L.length-1?'Terima penghargaan':'Laga berikutnya'}</button></div></div>`,'gelap');on('hl',maju);return}
   layar(`<div class="pn"><h2>Kamu tumbang</h2><p>${esc(w.c.n)}: "${w.c.q}"</p><p>Menurut aturan, kamu berhak mengajukan banding. Skor SKP dipotong separuh.</p><div class="row"><button id="hl">Ajukan banding</button><button class="alt" id="hp">Ganti petarung</button><button class="alt" id="hm">Menyerah</button></div></div>`,'gelap');on('hl',()=>{A.ban++;A.sk=Math.floor(A.sk/2);babak()});on('hp',()=>pilih('arcade'));on('hm',menu)}
-function maju(){if(++A.i<A.L.length){babak();return}const c=rias(A.k),baru=A.sk>prog.best;prog.best=Math.max(prog.best,A.sk);prog.kabag=true;const bi=!prog.insp;prog.insp=true;if(!prog.tamat.includes(A.k))prog.tamat.push(A.k);save();semSet({fc:{juara:A.k,skor:A.sk,t:Date.now()}});S='tamat';PL={menang:A.k,t:0};sfx('menang');
+function maju(){if(++A.i<A.L.length){babak();return}const c=rias(A.k),baru=A.sk>prog.best;prog.best=Math.max(prog.best,A.sk);prog.kabag=true;const bi=!prog.insp;prog.insp=true;if(!prog.tamat.includes(A.k))prog.tamat.push(A.k);save();semSet({fc:{juara:A.k,skor:A.sk,t:Date.now()}});if(OR)kirim({t:'pnsfc-tamat',juara:A.k,skor:A.sk});S='tamat';PL={menang:A.k,t:0};sfx('menang');
   layar(`<div class="pn" style="margin-left:auto;width:min(58%,560px)"><h2>Juara Fight Club</h2><p>${c.end}</p><p class="big">${A.sk} SKP</p><p><span class="cap">SANGAT BAIK</span></p><p>${baru?'Rekor baru. ':'Rekor: '+prog.best+'. '}${A.ban?'Banding diajukan: '+A.ban+' kali. ':'Tanpa banding. '}${bi?'<b>Inspektur kini bisa dipilih.</b>':''}</p><p>Tamat dengan ${prog.tamat.length} dari ${CH.length} petarung.</p><div class="row"><button id="hl">Main lagi</button><button class="alt" id="hm">Menu</button></div></div>`);on('hl',()=>pilih('arcade'));on('hm',menu)}
-function jeda(){if(S!=='laga'||!M||M.mode==='demo'||M.ph==='end')return;S='jeda';for(const k in TK)delete TK[k];const c=M.p[0].c;layar(`<div class="pn" style="width:min(100%,480px)"><h2>Jeda</h2><p><b>Jurus:</b> ${c.sp.A.n}<br><b>Bawah + Jurus:</b> ${c.sp.B.n}<br><b>Super:</b> ${c.sp.X.n}</p><div class="row"><button id="jl">Lanjut</button><button class="alt" id="jc">Cara main</button><button class="alt" id="jm">Keluar ke menu</button></div></div>`,'gelap');on('jl',lanjut);on('jc',()=>cara(()=>{S='laga';jeda()}));on('jm',menu)}
+function jeda(){if(S!=='laga'||!M||M.mode==='demo'||M.ph==='end')return;S='jeda';for(const k in TK)delete TK[k];const c=M.p[0].c;layar(`<div class="pn" style="width:min(100%,480px)"><h2>Jeda</h2><p><b>Jurus:</b> ${c.sp.A.n}<br><b>Bawah + Jurus:</b> ${c.sp.B.n}<br><b>Super:</b> ${c.sp.X.n}</p><div class="row"><button id="jl">Lanjut</button><button class="alt" id="jc">Cara main</button><button class="alt" id="jm">${duelOR()?'Mundur dari duel':'Keluar ke menu'}</button></div></div>`,'gelap');on('jl',lanjut);on('jc',()=>cara(()=>{S='laga';jeda()}));on('jm',()=>duelOR()?kirim({t:'pnsfc-batal'}):menu())}
 function lanjut(){S='laga';layar('')}
 
 /* ========== Layar bergambar di luar laga ========== */
@@ -651,7 +667,9 @@ function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;musik();
 function tik(){const[a,b]=M.p,vs=M.mode==='versus';const i1=a.ai?otak(a,b):baca(vs?KEY1:SOLO,0),i2=b.obj?kosong():vs?baca(KEY2,1):otak(b,a);langkah(i1,i2);if(BN&&--BN.t<=0)BN=null}
 addEventListener('resize',fit);new ResizeObserver(fit).observe(cv);
 function boot(d){if(d&&d.prog)Object.assign(prog,d.prog);if(!prog.pf){const s=semGet().pf;if(s&&s.nm)prog.pf={nm:String(s.nm).slice(0,14),g:s.g==='P'?'P':'L',hj:s.g==='P'&&!!s.hj}}
-  fit();if(d&&d.A&&BY[d.A.k]&&d.A.L[d.A.i]){A=d.A;babak()}else menu();requestAnimationFrame(loop)}
+  fit();if(!OR&&d&&d.A&&BY[d.A.k]&&d.A.L[d.A.i]){A=d.A;babak()}else mulai();requestAnimationFrame(loop);sematan()}
+function mulai(){if(OR&&!prog.pf&&OR.pf.nm)prog.pf={...OR.pf};if(duelOR())duel();else menu();if(OR)kirim({t:'pnsfc-siap'})}
+async function sematan(){try{const em=window.claude&&window.claude.use?await window.claude.use('embed'):null,i=em&&em.input?em.input():null;if(em&&i&&i.or){EMB=em;OR=orDari(i);mulai()}}catch(e){}}
 if(location.hash==='#uji')window.FC={ev:s=>eval(s)};
 window.claude?.hot?.snapshot?.(()=>({prog,A:A&&['vs','laga','jeda','hasil','babak'].includes(S)?A:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
