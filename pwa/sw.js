@@ -1,5 +1,5 @@
 // Dibuat oleh scripts/pwa.mjs. Jangan diedit langsung.
-const CACHE = 'pns-fight-club-b132b50e26';
+const CACHE = 'pns-fight-club-80a8539558';
 const INTI = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', (e) => {

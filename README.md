@@ -13,10 +13,17 @@ Game fighting arcade bertema kantor pemerintah, satu semesta dengan [Office Rush
 | Uppercut | bawah + J |
 | Tendangan berat, tendangan balik memutar | maju + K, mundur + K |
 | Jurus, jurus kedua | L, bawah + L |
-| Super | U |
+| Super (stamina penuh) | U |
+| Isi stamina, lalu berubah wujud | tahan O |
 | Tangkis | I, atau tahan arah mundur |
 
 Kontrol dua pemain dan layar sentuh ada di menu **Cara main**.
+
+## Stamina, wujud, dan robot
+
+- Tahan tombol Tenaga untuk mengisi stamina. Setelah penuh, pakai untuk Super atau terus tahan untuk berubah wujud selama 12 detik (`FMT`). Kekuatan tiap wujud ada di `FM`; tiap petarung menunjuk salah satunya lewat `f`, dengan nama di `fn` dan warna cahaya di `au`.
+- **Mode robot**: pilih satu dari tiga robot, lawan tiga monster berturut-turut, atau tanding 2 pemain dengan keenamnya. Datanya di `RB`. Robot tidak tersedia di duel online.
+- Pesan moral ada di `PESAN`. Muncul saat jeda, antarronde, dan di layar hasil.
 
 ## Duel online
 
