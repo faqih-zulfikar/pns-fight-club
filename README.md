@@ -47,6 +47,7 @@ Berbeda dengan penampilan, wujud memengaruhi kekuatan. Pilihannya dikirim ke law
 Menu **Duel online**: satu pemain membuat room, pemain lain memasukkan kode 4 huruf atau membuka tautannya.
 
 - Supabase Realtime hanya dipakai untuk mempertemukan kedua pemain (kode room dan data sambungan, termasuk alamat IP). Tidak ada yang disimpan di basis data. Setelah tersambung, tombol dikirim langsung antarperangkat lewat WebRTC.
+- **Jalur cadangan**: bila sambungan langsung gagal atau belum jadi dalam 9 detik (jaringan kantor, VPN, firewall), kedua sisi pindah ke Supabase Realtime (`alih()`, `kirimSv()`, `terimaSv()`; `N.sv` = 1). Satu paket tiap 80 ms per pemain (`RJ`), jeda tombol 5 frame, batas mundur 14 frame. Memakai kuota Realtime proyek Bintang Amal, sekitar 50 pesan per detik per laga. Di statistik, kejadian `sambung` lewat jalur ini berisi `sv: 1`.
 - Kedua perangkat menghitung laga yang sama. Tombol lawan yang terlambat ditebak dulu, lalu laga dimundurkan dan dihitung ulang bila tebakannya salah. Karena itu `langkah()` dan semua fungsi yang dipanggilnya **harus deterministik**: pakai `acakS()` dan `sinS()`, bukan `Math.random` atau `Math.sin`, untuk apa pun yang memengaruhi laga.
 - Kedua pemain harus memakai versi mesin laga yang sama. Kalau berbeda, game meminta mereka memuat ulang.
 - Tidak ada server perantara (TURN), jadi sebagian jaringan kantor dan seluler tidak bisa tersambung.
