@@ -23,8 +23,9 @@ Kontrol dua pemain dan layar sentuh ada di menu **Cara main**.
 
 - Tahan tombol Tenaga untuk mengisi stamina. Setelah penuh, pakai untuk Super atau terus tahan untuk berubah wujud selama 12 detik (`FMT`). Kekuatan tiap wujud ada di `FM`; tiap petarung menunjuk salah satunya lewat `f`, dengan nama di `fn` dan warna cahaya di `au`.
 - **Mode robot**: pilih satu dari tiga robot, lawan tiga monster berturut-turut, atau tanding 2 pemain dengan keenamnya. Datanya di `RB`. Robot tidak tersedia di duel online.
-- Jurus pamungkas (saat **SELESAIKAN DIA!**): Super memakai pamungkas khas petarung (`fin`), Jurus memilih acak. Teksnya di `FIN`, gambarnya di `gFin()`. Untuk robot hanya yang terdaftar di `FINR`.
-- Pesan moral ada di `PESAN`. Muncul saat jeda, antarronde, dan di layar hasil.
+- Jurus pamungkas (saat **SELESAIKAN DIA!**): tiap petarung punya tiga di `fin`, berurutan untuk Super, Jurus, dan bawah + Jurus. Teksnya di `FIN`, gambarnya di `GF` atau `gFin()`, bunyinya di `FSX`. Robot hanya memakai adegan yang cocok untuk badan robot (tanpa kepala atau rambut tokoh biasa).
+- Pesan moral ada di `PESAN`, ilustrasinya di `GI` dengan urutan yang sama (menambah pesan berarti menambah satu gambar). Muncul saat jeda, antarronde, dan di layar hasil.
+- Antarronde, pesan menunggu tombol **Setuju** (`kartuApel()`). Bisa dimatikan di Pengaturan. Di duel online kedua pemain harus setuju, atau lanjut sendiri setelah sekitar 25 detik. Persetujuan dikirim sebagai keempat tombol arah sekaligus supaya tetap ikut hitungan laga.
 
 ## Penampilan "Kamu"
 
@@ -50,6 +51,14 @@ Menu **Duel online**: satu pemain membuat room, pemain lain memasukkan kode 4 hu
 - Kedua pemain harus memakai versi mesin laga yang sama. Kalau berbeda, game meminta mereka memuat ulang.
 - Tidak ada server perantara (TURN), jadi sebagian jaringan kantor dan seluler tidak bisa tersambung.
 - Tidak tersedia di dalam artifact Claude.
+
+## Statistik dan dasbor
+
+- Game mengirim kejadian (buka, mulai/selesai/keluar laga, tamat, duel online) ke RPC `public.fc_catat` di Supabase Bintang Amal, beserta nama petarung pemain. Foto, penampilan, kode room, dan nama lawan tidak dikirim. Pemain bisa mematikannya di Pengaturan.
+- Tidak mencatat apa pun dari localhost, berkas lokal, atau artifact Claude.
+- Dasbor: `dasbor/index.html`, terbit di https://faqih-zulfikar.github.io/pns-fight-club/dasbor/. Datanya dari `public.fc_statistik`, dikunci dengan kunci yang sama dengan dasbor Office Rush.
+- Tabel dan fungsinya ada di migration `20261228000000_fight_club_statistik.sql` (folder Bintang Amal).
+- Petarung, mode, atau pamungkas baru perlu ditambahkan ke `TOKOH`, `ROBOT`, `MODE`, atau `PAM` di dasbor supaya namanya tampil.
 
 ## Memperbarui
 
