@@ -26,6 +26,15 @@ Kontrol dua pemain dan layar sentuh ada di menu **Cara main**.
 - Jurus pamungkas (saat **SELESAIKAN DIA!**): Super memakai pamungkas khas petarung (`fin`), Jurus memilih acak. Teksnya di `FIN`, gambarnya di `gFin()`. Untuk robot hanya yang terdaftar di `FINR`.
 - Pesan moral ada di `PESAN`. Muncul saat jeda, antarronde, dan di layar hasil.
 
+## Penampilan "Kamu"
+
+Pengaturan > **Ubah penampilan**: pilih sendiri atau **Baca dari foto**.
+
+- Foto diproses di browser pemain dengan [MediaPipe](https://ai.google.dev/edge/mediapipe) (deteksi wajah dan segmentasi rambut). Foto tidak dikirim dan tidak disimpan. Yang diunduh hanya berkas model dari jsDelivr dan Google Storage, sekitar 8 MB.
+- Hasilnya angka pilihan (`CIRI`) di `prog.pf.w`. `ukurFoto()` mengukur, `tafsir()` memutuskan. Ambangnya disetel dari belasan foto potret, jadi tebakannya bisa meleset dan memang disediakan untuk dibetulkan.
+- Penampilan ikut terkirim ke lawan di duel online sebagai angka pilihan, tanpa memengaruhi kekuatan.
+- Di artifact Claude hanya editor manualnya yang berjalan.
+
 ## Duel online
 
 Menu **Duel online**: satu pemain membuat room, pemain lain memasukkan kode 4 huruf atau membuka tautannya.
