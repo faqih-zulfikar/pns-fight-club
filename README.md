@@ -35,6 +35,12 @@ Pengaturan > **Ubah penampilan**: pilih sendiri atau **Baca dari foto**.
 - Penampilan ikut terkirim ke lawan di duel online sebagai angka pilihan, tanpa memengaruhi kekuatan.
 - Di artifact Claude hanya editor manualnya yang berjalan.
 
+## Wujud super "Kamu"
+
+Pengaturan > **Pilih wujud super**, atau **Ganti wujud** di layar pilih petarung. Pilihannya Super Teladan, Zirah Emas Teladan, Satria Stempel Teladan, dan Ranger Loket (lima warna). Datanya di `WU` dan `RGW`, kekuatannya di `FM`, pilihan pemain di `prog.pf.wu` dan `prog.pf.wc`.
+
+Berbeda dengan penampilan, wujud memengaruhi kekuatan. Pilihannya dikirim ke lawan saat duel online dan `WU` ikut dihitung di `VERSI()`.
+
 ## Duel online
 
 Menu **Duel online**: satu pemain membuat room, pemain lain memasukkan kode 4 huruf atau membuka tautannya.
