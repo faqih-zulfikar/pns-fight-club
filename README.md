@@ -23,6 +23,7 @@ Kontrol dua pemain dan layar sentuh ada di menu **Cara main**.
 
 - Tahan tombol Tenaga untuk mengisi stamina. Setelah penuh, pakai untuk Super atau terus tahan untuk berubah wujud selama 12 detik (`FMT`). Kekuatan tiap wujud ada di `FM`; tiap petarung menunjuk salah satunya lewat `f`, dengan nama di `fn` dan warna cahaya di `au`.
 - **Mode robot**: pilih satu dari tiga robot, lawan tiga monster berturut-turut, atau tanding 2 pemain dengan keenamnya. Datanya di `RB`. Robot tidak tersedia di duel online.
+- Jurus pamungkas (saat **SELESAIKAN DIA!**): Super memakai pamungkas khas petarung (`fin`), Jurus memilih acak. Teksnya di `FIN`, gambarnya di `gFin()`. Untuk robot hanya yang terdaftar di `FINR`.
 - Pesan moral ada di `PESAN`. Muncul saat jeda, antarronde, dan di layar hasil.
 
 ## Duel online
