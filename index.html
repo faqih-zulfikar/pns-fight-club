@@ -874,6 +874,22 @@ function penonton(stage,T,seru){if(stage==='kota'){warga(T);return}const ada=M?M
   ctx.fillStyle='rgba(30,12,8,.1)';ctx.fillRect(CAM-20,-20,W+40,436)}
 
 /* ========== Gambar laga ========== */
+/* Rangkaian gerak jurus dasar, hanya gambar: waktu kena, kerusakan, dan kiriman online tetap menurut MV.
+   Kunci: 0 mulai, 1 kena, 2 akhir kena, 3 pulih. Badan bergerak dulu, lalu pangkal lengan atau paha, terakhir kepalan atau betis. */
+const LAGA={
+ P1:[[.5,[1,3,26,134,36,140,-18,-40,30,-6,-5,0]],[1,[16,0,20,136,91,92,-26,-44,36,0,9,0]],[1.5,[19,-2,17,138,92,90,-28,-46,38,0,12,0]],[2.45,[10,0,26,130,64,120,-20,-38,30,-4,3,0]]],
+ P2:[[.5,[0,3,-12,122,64,118,-12,-46,30,-8,-5,0]],[1,[26,4,94,92,22,134,-38,-58,40,4,15,0]],[1.5,[30,5,95,92,17,136,-41,-63,42,4,18,0]],[2.45,[15,2,46,128,40,126,-26,-42,32,-2,6,0]]],
+ P3:[[.55,[32,8,-36,48,46,120,6,-68,54,-26,-3,0]],[.8,[18,2,30,86,42,112,-4,-48,38,-10,3,0]],[1,[-2,-8,120,150,20,90,-14,-18,20,2,9,0]],[1.7,[-9,-14,132,160,6,84,-12,-12,15,0,13,0]],[2.5,[4,-2,68,140,44,116,-16,-30,26,-4,3,0]]],
+ K:[[.35,[6,0,20,128,52,120,22,-62,4,-12,0,0]],[.72,[-6,2,8,112,46,124,90,-34,0,-15,4,0]],[1,[-26,8,-26,48,44,118,95,93,-6,-12,10,0]],[1.6,[-29,9,-32,42,42,118,98,97,-6,-12,13,0]],[2.35,[-10,3,8,104,48,120,84,-24,-2,-15,5,0]],[2.75,[5,0,26,126,54,122,14,-52,14,-10,1,0]]],
+ FK:[[.3,[9,0,22,130,54,120,18,-66,4,-14,-2,0]],[.7,[-14,5,2,96,44,120,106,-14,-3,-18,4,0]],[1,[-36,14,-40,20,30,92,116,112,-8,-12,14,0]],[1.6,[-41,17,-52,8,24,86,123,121,-9,-12,17,0]],[2.3,[-16,6,-4,84,40,112,96,-16,-4,-15,7,0]],[2.72,[5,0,24,124,52,120,16,-54,12,-10,2,0]]],
+ BK:[[.4,[14,-10,38,132,50,128,-4,-54,6,-12,-2,0]],[.78,[8,14,30,122,42,118,66,-62,-4,-17,3,0]],[1,[-44,30,-30,40,40,95,100,100,-10,-14,16,0]],[1.6,[-47,32,-36,34,38,92,103,103,-10,-14,19,0]],[2.3,[-18,12,0,86,42,110,84,-22,-6,-15,8,0]],[2.72,[4,0,24,124,52,120,14,-52,12,-10,2,0]]],
+ UC:[[.55,[38,-12,-38,46,48,126,38,-80,84,-20,-4,0]],[.8,[20,-10,30,74,40,116,16,-50,56,-16,3,0]],[1,[-6,-12,124,154,10,95,-10,-14,22,-20,13,0]],[1.7,[-14,-18,138,166,2,88,-8,-8,15,-26,16,0]],[2.5,[2,-2,74,144,42,114,-16,-30,26,-6,4,0]]],
+ cK:[[.6,[14,0,8,92,46,120,94,-72,62,-72,-2,0]],[1,[0,2,-26,10,40,112,70,68,60,-72,4,0]],[1.6,[-3,3,-32,4,38,110,72,71,58,-74,7,0]],[2.35,[10,-1,14,104,50,120,88,-62,64,-70,2,0]],[2.7,[14,-3,24,118,55,124,42,-78,80,-32,1,0]]]
+},DULU=[1.6,.8,1,0,1,0,.9,0,.9,0,1.3,0];
+/* kurva mulus antar bingkai kunci; melecut tepat sebelum kena, lalu terhenti */
+function gerakLaga(n,m,t){const L=LAGA[n],A=PO[m.cr?'cr':'id'],W=u=>u<=1?u*m.su:u<=2?m.su+(u-1)*(m.ac+1):m.su+m.ac+1+(u-2)*(m.re-1),K=L.k||(L.k=[[0,A],...L,[3,A]].map(q=>({u:W(q[0]),h:q[0]===1,p:q[1]}))),z=K.length-1,g=(i,j,k)=>(K[k].p[i]-K[j].p[i])/(K[k].u-K[j].u),mr=(i,j)=>{if(j<1||j>=z)return 0;const a=g(i,j-1,j),b=g(i,j,j+1);return a*b>0?2*a*b/(a+b):0},q=[];
+  for(let i=0;i<12;i++){const u=clamp(t+DULU[i],0,K[z].u);let j=1;while(j<z&&u>K[j].u)j++;const a=K[j-1],b=K[j],h=b.u-a.u,x=(u-a.u)/h,m0=a.h?0:mr(i,j-1),m1=b.h?g(i,j-1,j)*1.7:mr(i,j),x2=x*x,x3=x2*x;q[i]=(2*x3-3*x2+1)*a.p[i]+(x3-2*x2+x)*h*m0+(3*x2-2*x3)*b.p[i]+(x3-x2)*h*m1}return q}
+const campurPose=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);
 function poseOf(f){const T=performance.now()/1000,i=f.in;let k='id',v=.32,ex='';const o=M&&lain(f);
   if(f.pergi){const p=PO.loyo.slice(),s=Math.sin(M.t*.2)*24;p[6]=s;p[7]=s-12;p[8]=-s;p[9]=-s-12;return[p,.4,'lelah']}
   if(f.lk)return[PO.hit,.4,'sakit'];
@@ -882,8 +898,8 @@ function poseOf(f){const T=performance.now()/1000,i=f.in;let k='id',v=.32,ex='';
     const p=PO.id.slice(),b=Math.sin(T*6+f.i*2);p[0]+=b*1.6;p[2]+=b*4;p[4]-=b*4;if(f.vx){const w=(f.wk||0)*3,s=Math.sin(w)*30;p[6]=s-4;p[7]=s-20-Math.max(0,Math.cos(w))*26;p[8]=-s+6;p[9]=-s-10-Math.max(0,-Math.cos(w))*26}else{p[6]-=b*1.5;p[8]+=b*1.5}if(f.c.gawai){p[1]=17;p[2]=46+b;p[3]=104+Math.sin(T*9)*2}return[p,.35,'']}
   if(f.st==='cr')return[(i.b||(f.dir>0?i.l:i.r))?PO.cb:PO.cr,.45,''];if(f.st==='bs')return[f.lo?PO.cb:PO.blk,.6,'sakit'];
   if(f.st==='dash')return[f.dv>0?PO.bahu:PO.cw,.4,''];if(f.st==='jump')return[f.mv?(f.t<MV[f.mv].su?PO.jm:PO[MV[f.mv].po]):PO.jm,.4,f.mv?'teriak':''];
-  if(f.st==='att'){const m=mvOf(f);let p=f.t<m.su?PO[m.w]:f.t<m.su+m.ac+3?PO[m.po]:PO[m.cr?'cr':'id'];v=f.t<m.su?.4:f.t<m.su+m.ac+3?.72:.25;if(f.fl)p=m.pl?PO[m.pl[(f.fl/5|0)%m.pl.length]]:[PO.P1,PO.P2,PO.K,PO.P3][(f.fl/5|0)%4];if(m.tp==='reach'){p=p.slice();p[2]+=Math.sin(f.t*.6)*50}return[p,v,m.sp||m.dmg>50?'teriak':'']}
-  if(f.st==='hit')return[f.lo?PO.hl:PO.hit,.55,'sakit'];if(f.st==='air')return[PO.lay,.3,'sakit'];if(f.st==='down')return[PO.dn,.45,f.hp<=0?'ko':'sakit'];if(f.st==='up')return[PO.up,.3,'sakit'];
+  if(f.st==='att'){const m=mvOf(f);if(LAGA[f.mv]&&!f.fl)return[gerakLaga(f.mv,m,f.t),Math.min(1,.4+f.t*.15),m.dmg>50?'teriak':''];let p=f.t<m.su?PO[m.w]:f.t<m.su+m.ac+3?PO[m.po]:PO[m.cr?'cr':'id'];v=f.t<m.su?.4:f.t<m.su+m.ac+3?.72:.25;if(f.fl)p=m.pl?PO[m.pl[(f.fl/5|0)%m.pl.length]]:[PO.P1,PO.P2,PO.K,PO.P3][(f.fl/5|0)%4];if(m.tp==='reach'){p=p.slice();p[2]+=Math.sin(f.t*.6)*50}return[p,v,m.sp||m.dmg>50?'teriak':'']}
+  if(f.st==='hit'){/* tersentak cepat, lalu pelan-pelan menegakkan badan */const k=f.t<9?-.12*(1-f.t/9):Math.min(.6,(f.t-9)/24);return[campurPose(f.lo?PO.hl:PO.hit,PO.id,k),f.t<5?.7:.4,'sakit']}if(f.st==='air')return[PO.lay,.3,'sakit'];if(f.st==='down')return[PO.dn,.45,f.hp<=0?'ko':'sakit'];if(f.st==='up')return[PO.up,.3,'sakit'];
   if(f.st==='isi'){const p=PO.isi.slice();if(!KALEM)for(let j=0;j<6;j++)p[j]+=rnd(-2.5,2.5);return[p,.4,'teriak']}
   if(f.st==='ubah')return[PO.ubah,.5,'teriak'];
   if(f.st==='diz'){const p=PO.loyo.slice();p[0]=Math.sin(T*3)*12+8;p[1]=Math.sin(T*3+1)*14;return[p,.2,'ko']}return[PO.id,v,ex]}

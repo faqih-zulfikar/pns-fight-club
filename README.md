@@ -68,3 +68,7 @@ Menu **Duel online**: satu pemain membuat room, pemain lain memasukkan kode 4 hu
 3. Commit dan push ke `main`. GitHub Actions menerbitkan folder `pwa/`.
 
 Ikon dibuat dari `scripts/ikon.html` dan cukup dibuat sekali.
+
+## Gerak jurus dasar
+
+Gambar jurus dasar (P1, P2, P3, K, FK, BK, UC, cK) disusun dari bingkai kunci di `LAGA`: ancang-ancang, kena, lalu ditarik kembali. Isinya hanya gambar. Waktu kena, jangkauan, dan kerusakan tetap di `MV`, jadi mengubah `LAGA` tidak mengubah hasil duel online.
